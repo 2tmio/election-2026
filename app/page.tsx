@@ -1,22 +1,11 @@
 import Link from "next/link";
 import KoreaMap from "@/components/map/KoreaMap";
-import NewsList from "@/components/news/NewsList";
-import { getRegionsWithCandidateCounts, getAllNews } from "@/lib/data-service";
+import { getRegionsWithCandidateCounts } from "@/lib/data-service";
 import { ELECTION_DATE } from "@/lib/constants";
 
 export default async function Home() {
-  const [regionsWithCounts, allNews] = await Promise.all([
-    getRegionsWithCandidateCounts(),
-    getAllNews(),
-  ]);
+  const regionsWithCounts = await getRegionsWithCandidateCounts();
   const regionIdsWithData = regionsWithCounts.map((r) => r.id);
-
-  // 메인 뉴스: 일반 선거 뉴스 + importance=high 뉴스
-  const mainNews = allNews
-    .filter(
-      (n) => n.candidateIds.length === 0 || n.importance === "high"
-    )
-    .slice(0, 10);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
@@ -31,16 +20,6 @@ export default async function Home() {
       </div>
 
       <KoreaMap regionIdsWithData={regionIdsWithData} />
-
-      {/* 선거 뉴스 */}
-      {mainNews.length > 0 && (
-        <div className="mt-10">
-          <h2 className="text-lg font-bold text-foreground mb-4">
-            선거 뉴스
-          </h2>
-          <NewsList articles={mainNews} initialCount={5} />
-        </div>
-      )}
 
       {/* 후보 정보가 있는 지역 바로가기 */}
       <div className="mt-10">

@@ -310,8 +310,8 @@ async function uploadNews() {
     }
   }
 
-  // 30일 이상 오래된 뉴스 자동 삭제
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  // 180일 이상 오래된 뉴스 자동 삭제
+  const thirtyDaysAgo = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString();
   const filtered = merged.filter((a) => a.publishedAt >= thirtyDaysAgo);
   const removed = merged.length - filtered.length;
 
