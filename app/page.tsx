@@ -1,65 +1,88 @@
-import Image from "next/image";
+import Link from "next/link";
+import KoreaMap from "@/components/map/KoreaMap";
+import NewsList from "@/components/news/NewsList";
+import { getRegionsWithCandidateCounts, getAllNews } from "@/lib/data-service";
+import { ELECTION_DATE } from "@/lib/constants";
 
-export default function Home() {
+export default async function Home() {
+  const [regionsWithCounts, allNews] = await Promise.all([
+    getRegionsWithCandidateCounts(),
+    getAllNews(),
+  ]);
+  const regionIdsWithData = regionsWithCounts.map((r) => r.id);
+
+  // 메인 뉴스: 일반 선거 뉴스 + importance=high 뉴스
+  const mainNews = allNews
+    .filter(
+      (n) => n.candidateIds.length === 0 || n.importance === "high"
+    )
+    .slice(0, 10);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="mx-auto max-w-5xl px-4 py-8">
+      <div className="text-center mb-8">
+        <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">
+          제9회 전국동시지방선거
+        </h1>
+        <p className="text-base sm:text-lg text-muted mb-1">선거일: {ELECTION_DATE}</p>
+        <p className="text-sm text-muted">
+          지도에서 지역을 클릭하여 후보자 정보를 확인하세요
+        </p>
+      </div>
+
+      <KoreaMap regionIdsWithData={regionIdsWithData} />
+
+      {/* 선거 뉴스 */}
+      {mainNews.length > 0 && (
+        <div className="mt-10">
+          <h2 className="text-lg font-bold text-foreground mb-4">
+            선거 뉴스
+          </h2>
+          <NewsList articles={mainNews} initialCount={5} />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      )}
+
+      {/* 후보 정보가 있는 지역 바로가기 */}
+      <div className="mt-10">
+        <h2 className="text-lg font-bold text-foreground mb-4">
+          후보 정보 등록 지역
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {regionsWithCounts.map((region) => (
+            <Link
+              key={region.id}
+              href={`/region/${region.id}`}
+              className="flex items-center justify-between rounded-lg border border-border bg-card-bg p-4 shadow-[var(--card-shadow)] hover:shadow-md transition-shadow"
+            >
+              <div>
+                <span className="font-medium text-foreground">
+                  {region.name}
+                </span>
+                <span className="ml-2 text-sm text-muted">
+                  {region.candidateCount}명
+                </span>
+              </div>
+              <span className="text-sm text-accent">보기 →</span>
+            </Link>
+          ))}
         </div>
-      </main>
+      </div>
+
+      {/* 비교 기능 안내 */}
+      <div className="mt-10 rounded-lg border border-accent/20 bg-accent-light p-6 text-center">
+        <h2 className="text-lg font-bold text-foreground mb-2">
+          후보자 1:1 비교
+        </h2>
+        <p className="text-sm text-muted mb-4">
+          같은 지역 후보자의 공약과 경력을 나란히 비교해 보세요
+        </p>
+        <Link
+          href="/compare"
+          className="inline-flex items-center gap-1 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent/90 transition-colors"
+        >
+          비교하기
+        </Link>
+      </div>
     </div>
   );
 }
