@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Candidate, Source } from "@/lib/types";
+import { ELECTION_TYPE_LABELS, CANDIDATE_STATUS_LABELS } from "@/lib/constants";
+import { getRegion } from "@/lib/utils";
 import Badge from "@/components/ui/Badge";
-import StatusBadge from "@/components/ui/StatusBadge";
 import Card from "@/components/ui/Card";
 import SourceBadge from "./SourceBadge";
 
@@ -11,6 +12,8 @@ interface CandidateCardProps {
 }
 
 export default function CandidateCard({ candidate, sourceMap }: CandidateCardProps) {
+  const region = getRegion(candidate.regionId);
+
   return (
     <Card className="p-4 hover:shadow-md transition-shadow">
       <Link
@@ -22,29 +25,21 @@ export default function CandidateCard({ candidate, sourceMap }: CandidateCardPro
             <div className="flex items-center gap-2 mb-1">
               {candidate.candidateNumber !== null ? (
                 <span className="text-sm font-bold text-muted">
-                  기호 {candidate.candidateNumber}
+                  기호 {candidate.candidateNumber}번
                 </span>
               ) : (
-                <StatusBadge
-                  candidateStatus={candidate.candidateStatus}
-                  electionType={candidate.electionType}
-                  size="sm"
-                />
+                <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
+                  예비후보
+                </span>
               )}
               <Badge party={candidate.party} size="sm" />
             </div>
             <h3 className="text-lg font-bold text-foreground">
               {candidate.name}
             </h3>
-            {candidate.candidateNumber !== null && (
-              <div className="mt-1">
-                <StatusBadge
-                  candidateStatus={candidate.candidateStatus}
-                  electionType={candidate.electionType}
-                  size="sm"
-                />
-              </div>
-            )}
+            <p className="text-xs text-muted mt-0.5">
+              {region?.name} {ELECTION_TYPE_LABELS[candidate.electionType]} {CANDIDATE_STATUS_LABELS[candidate.candidateStatus]}
+            </p>
           </div>
         </div>
 

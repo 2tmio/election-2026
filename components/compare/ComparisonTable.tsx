@@ -1,8 +1,8 @@
 import type { Candidate, Pledge, Source } from "@/lib/types";
 import Badge from "@/components/ui/Badge";
-import StatusBadge from "@/components/ui/StatusBadge";
 import SourceBadge from "@/components/candidate/SourceBadge";
-import { PLEDGE_CATEGORIES, CATEGORY_ICONS } from "@/lib/constants";
+import { PLEDGE_CATEGORIES, CATEGORY_ICONS, ELECTION_TYPE_LABELS, CANDIDATE_STATUS_LABELS } from "@/lib/constants";
+import { getRegion } from "@/lib/utils";
 
 interface ComparisonTableProps {
   candidateA: Candidate;
@@ -57,12 +57,10 @@ export default function ComparisonTable({
                   <CandidateNumberDisplay candidate={candidate} />
                 </div>
                 <div>
-                  <span className="font-medium text-muted">상태: </span>
-                  <StatusBadge
-                    candidateStatus={candidate.candidateStatus}
-                    electionType={candidate.electionType}
-                    size="sm"
-                  />
+                  <span className="font-medium text-muted">분류: </span>
+                  <span className="text-sm">
+                    {getRegion(candidate.regionId)?.name} {ELECTION_TYPE_LABELS[candidate.electionType]} {CANDIDATE_STATUS_LABELS[candidate.candidateStatus]}
+                  </span>
                 </div>
                 <div>
                   <span className="font-medium text-muted">학력</span>
@@ -127,20 +125,12 @@ export default function ComparisonTable({
               <td className="p-3"><CandidateNumberDisplay candidate={candidateB} /></td>
             </tr>
             <tr className="border-b border-border">
-              <td className="p-3 font-medium text-muted">상태</td>
-              <td className="p-3">
-                <StatusBadge
-                  candidateStatus={candidateA.candidateStatus}
-                  electionType={candidateA.electionType}
-                  size="sm"
-                />
+              <td className="p-3 font-medium text-muted">분류</td>
+              <td className="p-3 text-sm">
+                {getRegion(candidateA.regionId)?.name} {ELECTION_TYPE_LABELS[candidateA.electionType]} {CANDIDATE_STATUS_LABELS[candidateA.candidateStatus]}
               </td>
-              <td className="p-3">
-                <StatusBadge
-                  candidateStatus={candidateB.candidateStatus}
-                  electionType={candidateB.electionType}
-                  size="sm"
-                />
+              <td className="p-3 text-sm">
+                {getRegion(candidateB.regionId)?.name} {ELECTION_TYPE_LABELS[candidateB.electionType]} {CANDIDATE_STATUS_LABELS[candidateB.candidateStatus]}
               </td>
             </tr>
             <tr className="border-b border-border">

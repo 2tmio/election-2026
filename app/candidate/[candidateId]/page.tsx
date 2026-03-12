@@ -11,7 +11,6 @@ import {
 import { CANDIDATE_STATUS_LABELS, ELECTION_TYPE_LABELS } from "@/lib/constants";
 import Badge from "@/components/ui/Badge";
 import Card from "@/components/ui/Card";
-import StatusBadge from "@/components/ui/StatusBadge";
 import SourceBadge from "@/components/candidate/SourceBadge";
 import PledgeViewer from "@/components/candidate/PledgeViewer";
 import NewsList from "@/components/news/NewsList";
@@ -80,9 +79,13 @@ export default async function CandidatePage({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <div className="flex items-center gap-3 mb-2 flex-wrap">
-              {candidate.candidateNumber !== null && (
+              {candidate.candidateNumber !== null ? (
                 <span className="text-base font-bold text-muted">
-                  기호 {candidate.candidateNumber}
+                  기호 {candidate.candidateNumber}번
+                </span>
+              ) : (
+                <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
+                  예비후보
                 </span>
               )}
               <Badge party={candidate.party} />
@@ -90,15 +93,9 @@ export default async function CandidatePage({
             <h1 className="text-2xl font-bold text-foreground mb-2">
               {candidate.name}
             </h1>
-            <div className="flex items-center gap-2 flex-wrap">
-              <StatusBadge
-                candidateStatus={candidate.candidateStatus}
-                electionType={candidate.electionType}
-              />
-              <span className="text-sm text-muted">
-                · {region?.name}
-              </span>
-            </div>
+            <p className="text-sm text-muted">
+              {region?.name} {ELECTION_TYPE_LABELS[candidate.electionType]} {CANDIDATE_STATUS_LABELS[candidate.candidateStatus]}
+            </p>
           </div>
           <Link
             href={`/compare?candidates=${candidate.id}`}

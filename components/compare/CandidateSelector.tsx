@@ -59,7 +59,7 @@ export default function CandidateSelector({
         <option value="">후보 선택</option>
         {candidates.map((c: Candidate) => (
           <option key={c.id} value={c.id}>
-            {c.candidateNumber !== null ? `기호 ${c.candidateNumber} ` : ""}{c.name} ({c.party})
+            {c.candidateNumber !== null ? `기호 ${c.candidateNumber}번 ` : "[예비후보] "}{c.name} ({c.party})
           </option>
         ))}
       </select>
