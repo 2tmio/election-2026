@@ -19,7 +19,11 @@ import type { Source } from "@/lib/types";
 
 export async function generateStaticParams() {
   const candidates = await getAllCandidates();
-  return candidates.map((c) => ({ candidateId: c.id }));
+  // 시도지사 + 구시군장 + 시도의원 정적 생성 (구시군의원 제외 — Pages 20k 파일 제한)
+  const staticTypes = new Set(["시도지사", "구시군장", "시도의원"]);
+  return candidates
+    .filter((c) => staticTypes.has(c.electionType))
+    .map((c) => ({ candidateId: c.id }));
 }
 
 export async function generateMetadata({

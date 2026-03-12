@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Candidate, Source } from "@/lib/types";
-import { ELECTION_TYPE_LABELS, CANDIDATE_STATUS_LABELS } from "@/lib/constants";
+import { ELECTION_TYPE_LABELS, CANDIDATE_STATUS_LABELS, PARTY_COLORS } from "@/lib/constants";
 import { getRegion } from "@/lib/utils";
 import Badge from "@/components/ui/Badge";
 import Card from "@/components/ui/Card";
@@ -9,9 +9,10 @@ import SourceBadge from "./SourceBadge";
 interface CandidateCardProps {
   candidate: Candidate;
   sourceMap: Record<string, Source | null>;
+  isPrimaryContest?: boolean; // 같은 당 경선 여부
 }
 
-export default function CandidateCard({ candidate, sourceMap }: CandidateCardProps) {
+export default function CandidateCard({ candidate, sourceMap, isPrimaryContest }: CandidateCardProps) {
   const region = getRegion(candidate.regionId);
 
   return (
@@ -22,7 +23,7 @@ export default function CandidateCard({ candidate, sourceMap }: CandidateCardPro
       >
         <div className="flex items-start justify-between gap-2 mb-3">
           <div>
-            <div className="flex items-center gap-2 mb-1">
+            <div className="flex items-center gap-2 mb-1 flex-wrap">
               {candidate.candidateNumber !== null ? (
                 <span className="text-sm font-bold text-muted">
                   기호 {candidate.candidateNumber}번
@@ -33,6 +34,17 @@ export default function CandidateCard({ candidate, sourceMap }: CandidateCardPro
                 </span>
               )}
               <Badge party={candidate.party} size="sm" />
+              {isPrimaryContest && (
+                <span
+                  className="text-xs font-medium px-1.5 py-0.5 rounded"
+                  style={{
+                    color: PARTY_COLORS[candidate.party],
+                    backgroundColor: `${PARTY_COLORS[candidate.party]}15`,
+                  }}
+                >
+                  {candidate.party} 경선
+                </span>
+              )}
             </div>
             <h3 className="text-lg font-bold text-foreground">
               {candidate.name}

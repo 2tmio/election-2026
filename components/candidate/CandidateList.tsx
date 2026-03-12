@@ -8,6 +8,24 @@ interface CandidateListProps {
   groupByElectionType?: boolean;
 }
 
+// 같은 지역+선거유형+정당에 2명 이상이면 경선
+function buildPrimaryContestSet(candidates: Candidate[]): Set<string> {
+  const countMap = new Map<string, number>();
+  for (const c of candidates) {
+    const key = `${c.regionId}-${c.electionType}-${c.party}`;
+    countMap.set(key, (countMap.get(key) ?? 0) + 1);
+  }
+  const primaryKeys = new Set<string>();
+  for (const [key, count] of countMap) {
+    if (count >= 2) primaryKeys.add(key);
+  }
+  return primaryKeys;
+}
+
+function isPrimary(candidate: Candidate, primaryKeys: Set<string>): boolean {
+  return primaryKeys.has(`${candidate.regionId}-${candidate.electionType}-${candidate.party}`);
+}
+
 export default function CandidateList({
   candidates,
   sourceMap,
@@ -21,11 +39,18 @@ export default function CandidateList({
     );
   }
 
+  const primaryKeys = buildPrimaryContestSet(candidates);
+
   if (!groupByElectionType) {
     return (
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {candidates.map((candidate) => (
-          <CandidateCard key={candidate.id} candidate={candidate} sourceMap={sourceMap} />
+          <CandidateCard
+            key={candidate.id}
+            candidate={candidate}
+            sourceMap={sourceMap}
+            isPrimaryContest={isPrimary(candidate, primaryKeys)}
+          />
         ))}
       </div>
     );
@@ -59,6 +84,7 @@ export default function CandidateList({
                   key={candidate.id}
                   candidate={candidate}
                   sourceMap={sourceMap}
+                  isPrimaryContest={isPrimary(candidate, primaryKeys)}
                 />
               ))}
             </div>
